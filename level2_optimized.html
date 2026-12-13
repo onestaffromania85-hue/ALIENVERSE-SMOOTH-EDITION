@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#070b18">
+<title>ALIENVERSE 2.0 — The Lost Worlds</title>
+<style>
+:root{--cyan:#55f5ee;--violet:#b69cff;--panel:rgba(5,13,31,.94);--line:#426987}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050817;color:#f1f8ff;font-family:system-ui,Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;inset:0;padding:10px;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.brand,.stats{background:linear-gradient(145deg,rgba(13,32,58,.96),rgba(3,10,25,.96));border:1px solid #4a7898;border-radius:13px;padding:9px 11px;backdrop-filter:blur(10px);box-shadow:0 5px 20px #0008,inset 0 1px #ffffff18}.brand strong{display:block;color:#8af9f0;letter-spacing:2.2px;font-size:15px;text-shadow:0 0 12px #39d9dc88}.brand small{display:block;color:#9eb7d0;font-size:9px;letter-spacing:2px;margin-top:3px}.stats{display:flex;gap:11px;font-size:9px;text-align:center;letter-spacing:1.2px;color:#9eb7d0}.stats b{display:block;color:#f1fbff;font-size:17px;line-height:1.3;letter-spacing:.4px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 10px #5ee8ef55}.stats span:first-child b{color:#ffd77a}.stats span:nth-child(2) b{color:#71f4ef}.stats span:last-child b{color:#7df6a5}
+.menuBtn{pointer-events:auto;border:1px solid #5c91b3;background:linear-gradient(145deg,#102b4a,#071426);border-radius:12px;color:#e9faff;padding:10px 12px;font-weight:800;box-shadow:0 4px 14px #0008}
+.topright{display:flex;gap:6px;align-items:flex-start}.bottom{display:block;pointer-events:none}.controls{pointer-events:none}.dpad{position:fixed;z-index:2;width:54px;height:54px;border-radius:17px;font-size:20px;background:linear-gradient(145deg,rgba(19,52,82,.96),rgba(5,17,35,.96));border:1px solid #6aa2c4;box-shadow:0 5px 18px #0009,inset 0 1px #ffffff22;pointer-events:auto}.dpad.up{left:50%;top:35%;transform:translate(-50%,-50%)}.dpad.left{left:7%;top:62%;transform:translate(-50%,-50%)}.dpad.right{right:7%;top:62%;transform:translate(50%,-50%)}.dpad.down{left:50%;bottom:8%;transform:translate(-50%,0)}.blank{display:none}
+button{border:1px solid #5c86a8;background:rgba(10,27,51,.94);color:white;border-radius:11px;font-weight:700;touch-action:manipulation;min-height:39px}button:active{background:#176b80;transform:scale(.96)}
+.actions{display:contents}.actions button{position:fixed;z-index:3;bottom:18px;width:74px;height:58px;border-radius:16px;font-size:11px;pointer-events:auto;background:linear-gradient(145deg,#123b58,#071629);border:1px solid #69a9c9;box-shadow:0 5px 18px #000a,inset 0 1px #ffffff22}.actions #pulse{left:16px}.actions #jump{right:16px}
+#joystick{display:none;position:fixed;left:16px;bottom:18px;width:128px;height:128px;border-radius:50%;z-index:3;pointer-events:auto;touch-action:none;background:radial-gradient(circle,rgba(30,79,112,.48),rgba(5,18,38,.84));border:2px solid #70b6d5;box-shadow:0 5px 20px #000a,inset 0 0 20px #5bd9e833}
+#stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:linear-gradient(145deg,#83f8f0,#17617c);border:2px solid #c4fffb;box-shadow:0 0 18px #4be8e9aa;pointer-events:none}
+body.joystick-mode .dpad{display:none}body.joystick-mode #joystick{display:block}body.joystick-mode .actions #jump{left:50%;right:auto;transform:translateX(-50%);bottom:18px}body.joystick-mode .actions #pulse{left:auto;right:16px;bottom:18px}
+.controlChoice{width:100%;padding:11px;border-radius:10px;background:#0c2340;color:#effaff;border:1px solid #5c91b3;font-weight:700}
+#notice{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);font-weight:900;color:white;text-shadow:0 0 15px #5cf;pointer-events:none;z-index:4;text-align:center;font-size:18px}
+.overlay{position:fixed;inset:0;background:radial-gradient(ellipse at center,#14294aee,#020611f7);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+.card{width:100%;max-width:410px;text-align:center;background:#081329f5;border:1px solid #4b8baf;border-radius:20px;padding:22px;box-shadow:0 0 45px #2ee6e633;max-height:90vh;overflow:auto}
+.card h1{color:var(--cyan);letter-spacing:3px;margin:0 0 5px;font-size:25px}.sub{color:var(--violet);letter-spacing:2px;font-size:12px}.card p{color:#c5d5e8;line-height:1.55;font-size:14px}.card button.primary{padding:12px 22px;background:#126a78;border-color:var(--cyan);font-size:14px;margin-top:8px}
+.menuOptions{display:grid;gap:9px;margin-top:15px}.menuOptions button{padding:11px}.rowOpt{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#dceaff;font-size:13px}.rowOpt input{width:100px;accent-color:#50e7e1}
+.help{font-size:12px!important;color:#9fb5cf!important}
+@media(max-width:600px){.hud{padding:8px}.brand{padding:8px}.brand strong{font-size:12px;letter-spacing:1.6px}.stats{padding:7px 6px;gap:7px;font-size:8px}.stats b{font-size:14px}.dpad{width:52px;height:52px;border-radius:16px}.dpad.up{top:35%}.dpad.left,.dpad.right{top:62%}.dpad.left{left:7%}.dpad.right{right:7%}.dpad.down{bottom:8%}.actions button{width:68px;height:54px;bottom:14px}.actions #pulse{left:12px}.actions #jump{right:12px}#joystick{width:116px;height:116px;left:12px;bottom:14px}#stickKnob{width:48px;height:48px;margin:-24px}body.joystick-mode .actions #jump{bottom:14px}body.joystick-mode .actions #pulse{right:12px;bottom:14px}}
+
+#loadingScreen{position:fixed;inset:0;z-index:10;display:none;align-items:flex-end;justify-content:center;padding:28px 18px 8vh;background:#020611 center center/cover no-repeat;overflow:hidden}
+#loadingScreen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,5,16,.10) 5%,rgba(1,5,16,.03) 45%,rgba(1,5,16,.82) 100%)}
+.loadingPanel{position:relative;width:min(520px,100%);text-align:center;padding:18px 16px 20px;background:linear-gradient(180deg,rgba(4,13,31,.18),rgba(4,13,31,.88));border:1px solid #4bcbf2;border-radius:18px;box-shadow:0 0 35px #16bfff55;backdrop-filter:blur(5px)}
+.loadingTitle{font-size:clamp(22px,6vw,34px);font-weight:950;letter-spacing:3px;color:#e8fbff;text-shadow:0 0 18px #26cfff}
+.loadingSub{font-size:11px;letter-spacing:4px;color:#68efff;margin-top:3px}
+.loadingText{font-size:19px;font-weight:900;letter-spacing:4px;color:#fff;margin:16px 0 10px;text-shadow:0 0 14px #28bfff;animation:loadPulse .8s ease-in-out infinite alternate}
+.loadingTrack{height:13px;border:1px solid #7cecff;border-radius:20px;background:#07182e;overflow:hidden;box-shadow:0 0 15px #22caff66}
+.loadingFill{height:100%;width:0;background:linear-gradient(90deg,#087bdf,#50fff1,#fff);box-shadow:0 0 18px #38dfff;animation:fillFast .55s linear forwards}
+.loadingHint{font-size:11px;letter-spacing:1.5px;color:#c6eaff;margin-top:12px}
+@keyframes fillFast{from{width:0}to{width:100%}}@keyframes loadPulse{from{opacity:.65}to{opacity:1}}
+
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div class="hud" id="hud" style="display:none">
+ <div class="top">
+  <div class="brand"><strong>ALIENVERSE 2.0</strong><small>THE LOST WORLDS</small></div>
+  <div class="topright">
+   <div class="stats"><span>TIME<b id="time">90s</b></span><span>CRYSTALS<b id="crystals">0/5</b></span><span>SHIELD<b id="shield">100%</b></span></div>
+   <button class="menuBtn" id="menuBtn">☰ MENU</button>
+  </div>
+ </div>
+ <div class="bottom">
+  <div class="controls">
+   <button class="dpad up" data-move="forward" aria-label="Move up">▲</button>
+   <button class="dpad left" data-move="left" aria-label="Move left">◀</button>
+   <button class="dpad right" data-move="right" aria-label="Move right">▶</button>
+   <button class="dpad down" data-move="back" aria-label="Move down">▼</button>
+  </div>
+  <div id="joystick" aria-label="Circular movement control"><div id="stickKnob"></div></div>
+  <div class="actions"><button id="pulse">PULSE</button><button id="jump">JUMP</button></div>
+ </div>
+</div>
+<div id="notice"></div>
+
+<!-- Separate mission briefing screen -->
+<div class="overlay" id="briefing"><div class="card">
+ <h1>ALIENVERSE 2.0</h1><div class="sub">THE LOST WORLDS</div>
+ <p><b>MISSION BRIEFING</b><br>Your astronaut has landed in a hostile alien zone. Recover all five energy crystals, then reach the extraction beacon before the countdown ends.</p>
+ <p><b>WARNING:</b> Hunter drones are dangerous. The first time a drone touches you, you lose 20 seconds and 50% shield. A second drone collision means mission failure.</p>
+ <p class="help">Move with the arrow pad. Jump to avoid obstacles. Use PULSE to push nearby drones away. Open MENU during play for sound settings, pause, resume or restart.</p>
+ <button class="primary" id="begin">BEGIN MISSION</button>
+</div></div>
+
+<!-- Separate menu screen -->
+<div class="overlay" id="menuScreen" style="display:none"><div class="card">
+ <h1>GAME MENU</h1><div class="sub">MISSION CONTROL</div>
+ <div class="menuOptions">
+  <button id="musicToggle">♫ MUSIC: ON</button>
+  <button id="sfxToggle">SOUND EFFECTS: ON</button>
+  <label class="rowOpt" for="controlMode">Control layout</label>
+  <select id="controlMode" class="controlChoice"><option value="four">Four directional buttons</option><option value="joystick">Circular joystick</option></select>
+  <label class="rowOpt">Music volume <input id="musicVolume" type="range" min="0" max="100" value="85"></label>
+  <label class="rowOpt">Effects volume <input id="sfxVolume" type="range" min="0" max="100" value="90"></label>
+  <button id="pauseResume">Ⅱ PAUSE GAME</button>
+  <button id="restart">↻ START OVER</button>
+  <button id="closeMenu">RETURN TO GAME</button>
+ </div>
+ <p class="help">Music and effects begin after you tap Begin Mission, as required by mobile browser audio settings.</p>
+</div></div>
+
+
+<div id="loadingScreen" role="status" aria-live="polite">
+ <div class="loadingPanel">
+  <div class="loadingTitle">ALIENVERSE 1</div>
+  <div class="loadingSub">ALIENVERSE 1 LEVEL 2</div>
+  <div class="loadingText">LOADING...</div>
+  <div class="loadingTrack"><div class="loadingFill"></div></div>
+  <div class="loadingHint">GET READY FOR THE MISSION!</div>
+ </div>
+</div>
+
+<div class="overlay" id="resultScreen" style="display:none"><div class="card" id="resultCard"></div></div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.querySelector('#game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x050817);scene.fog=new THREE.Fog(0x050817,18,85);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.2));renderer.setSize(innerWidth,innerHeight);mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9bbcff,0x17132d,2));const light=new THREE.DirectionalLight(0x8cecff,2);light.position.set(8,15,5);scene.add(light);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshStandardMaterial({color:0x111b31,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);const grid=new THREE.GridHelper(100,50,0x286078,0x1b3450);grid.position.y=-.06;scene.add(grid);
+for(let i=0;i<55;i++){let m=new THREE.Mesh(new THREE.DodecahedronGeometry(.12+Math.random()*.22,0),new THREE.MeshStandardMaterial({color:i%2?0x263b67:0x17606b,emissive:0x071b35}));m.position.set((Math.random()-.5)*90,.1,(Math.random()-.5)*90);scene.add(m)}
+const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,4,8),new THREE.MeshStandardMaterial({color:0x65d8e7,metalness:.45,roughness:.3}));body.position.y=.8;player.add(body);const visor=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),new THREE.MeshStandardMaterial({color:0x142d56,metalness:.8,roughness:.1,emissive:0x102d5c}));visor.scale.set(1,.55,.55);visor.position.set(0,1.12,-.3);player.add(visor);scene.add(player);
+const crystals=[],spots=[[-12,-10],[13,-13],[-17,12],[17,15],[0,25]];
+spots.forEach(p=>{let g=new THREE.Group();let gem=new THREE.Mesh(new THREE.OctahedronGeometry(.72),new THREE.MeshStandardMaterial({color:0x45fff0,emissive:0x087c87,metalness:.5,roughness:.15}));g.add(gem);let ring=new THREE.Mesh(new THREE.TorusGeometry(1,.045,8,32),new THREE.MeshBasicMaterial({color:0x9d8cff}));ring.rotation.x=Math.PI/2;g.add(ring);g.position.set(p[0],1,p[1]);scene.add(g);crystals.push({g,got:false})});
+const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.12,32),new THREE.MeshStandardMaterial({color:0x9b67ff,emissive:0x4822aa}));beacon.position.set(0,.05,-31);scene.add(beacon);
+const drones=[];for(let i=0;i<3;i++){let d=new THREE.Group();let core=new THREE.Mesh(new THREE.SphereGeometry(.58,16,12),new THREE.MeshStandardMaterial({color:0xd34c7a,emissive:0x551027,metalness:.5}));d.add(core);let eye=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),new THREE.MeshBasicMaterial({color:0xffd06a}));eye.position.z=-.5;d.add(eye);d.position.set((i-1)*12,1,-8+i*10);scene.add(d);drones.push(d)}
+const keys={};let running=false,paused=false,seconds=90,collected=0,shield=100,vy=0,pulseCooldown=0,collisionCount=0,collisionReady=true,last=performance.now(),elapsed=0;
+let audio=null,musicOn=true,sfxOn=true,musicVolume=.85,sfxVolume=.9,musicTimer=null,musicStep=0,musicGain=null;
+function initAudio(){if(!audio){audio=new(window.AudioContext||window.webkitAudioContext)()}if(audio.state==='suspended')audio.resume();applyMusic()}
+function applyMusic(){if(!audio)return;if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(musicGain){try{musicGain.disconnect()}catch(e){}musicGain=null}if(!musicOn||musicVolume===0)return;musicGain=audio.createGain();musicGain.gain.value=.38*musicVolume;musicGain.connect(audio.destination);
+ const melody=[220,261.63,329.63,392,329.63,261.63,196,246.94,293.66,369.99,293.66,246.94,174.61,220,261.63,329.63];
+ musicTimer=setInterval(()=>{if(!audio||!musicOn||!musicGain)return;const t=audio.currentTime,n=melody[musicStep%melody.length];musicStep++;let o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(n,t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+.36);
+ if(musicStep%4===0){let pad=audio.createOscillator(),pg=audio.createGain();pad.type='sine';pad.frequency.value=n/2;pg.gain.setValueAtTime(.0001,t);pg.gain.linearRampToValueAtTime(.09,t+.08);pg.gain.exponentialRampToValueAtTime(.0001,t+.7);pad.connect(pg);pg.connect(musicGain);pad.start(t);pad.stop(t+.72)}
+ },300)}
+function tone(freq=440,dur=.14,type='sine'){if(!audio||!sfxOn||sfxVolume===0)return;let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.30*sfxVolume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}
+function notice(t){let n=document.querySelector('#notice');n.textContent=t;setTimeout(()=>{if(n.textContent===t)n.textContent=''},1500)}
+function updateHud(){document.querySelector('#time').textContent=Math.ceil(seconds)+'s';document.querySelector('#crystals').textContent=collected+'/5';document.querySelector('#shield').textContent=shield+'%'}
+function showResult(win,msg){running=false;paused=false;document.querySelector('#menuScreen').style.display='none';document.querySelector('#resultScreen').style.display='flex';document.querySelector('#resultCard').innerHTML=`<h1>${win?'MISSION COMPLETE':'MISSION FAILED'}</h1><div class="sub">ALIENVERSE 2.0</div><p>${msg}</p><button class="primary" id="playAgain">PLAY AGAIN</button>`;document.querySelector('#playAgain').onclick=()=>location.reload();tone(win?880:110,.5)}
+function hitDrone(){if(!collisionReady||!running||paused)return;collisionReady=false;collisionCount++;tone(130,.4,'sawtooth');if(collisionCount===1){seconds=Math.max(0,seconds-20);shield=50;updateHud();notice('DRONE HIT! -20 SECONDS / -50% SHIELD');if(seconds<=0)showResult(false,'The drone collision penalty used up your remaining time.')}else{showResult(false,'A second drone collision ended your mission. Protect your astronaut and try again.')} }
+function openMenu(){paused=true;document.querySelector('#menuScreen').style.display='flex';document.querySelector('#pauseResume').textContent='▶ RESUME GAME'}
+document.querySelector('#menuBtn').onclick=()=>{tone(520,.08);openMenu()};
+document.querySelector('#closeMenu').onclick=()=>{document.querySelector('#menuScreen').style.display='none';paused=false;tone(600,.08)};
+document.querySelector('#pauseResume').onclick=()=>{if(paused){document.querySelector('#menuScreen').style.display='none';paused=false;document.querySelector('#pauseResume').textContent='Ⅱ PAUSE GAME';tone(600,.1)}else{paused=true;document.querySelector('#pauseResume').textContent='▶ RESUME GAME'}};
+document.querySelector('#restart').onclick=()=>{if(confirm('Start this mission over?'))location.reload()};
+document.querySelector('#musicToggle').onclick=()=>{musicOn=!musicOn;document.querySelector('#musicToggle').textContent='♫ MUSIC: '+(musicOn?'ON':'OFF');applyMusic()};
+document.querySelector('#sfxToggle').onclick=()=>{sfxOn=!sfxOn;document.querySelector('#sfxToggle').textContent='SOUND EFFECTS: '+(sfxOn?'ON':'OFF');if(sfxOn)tone(600)};
+document.querySelector('#musicVolume').oninput=e=>{musicVolume=e.target.value/100;applyMusic()};document.querySelector('#sfxVolume').oninput=e=>sfxVolume=e.target.value/100;
+function setControlMode(mode){document.body.classList.toggle('joystick-mode',mode==='joystick');document.querySelector('#controlMode').value=mode;keys.forward=keys.back=keys.left=keys.right=false}
+document.querySelector('#controlMode').addEventListener('change',e=>{setControlMode(e.target.value);tone(520,.08)});
+const joy=document.querySelector('#joystick'),knob=document.querySelector('#stickKnob');let joyPointer=null;
+function moveStick(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=42,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}knob.style.transform=`translate(${dx}px,${dy}px)`;const nx=dx/max,ny=dy/max,dead=.23;keys.left=nx< -dead;keys.right=nx>dead;keys.forward=ny< -dead;keys.back=ny>dead}
+function releaseStick(){joyPointer=null;knob.style.transform='translate(0,0)';keys.forward=keys.back=keys.left=keys.right=false}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();joyPointer=e.pointerId;joy.setPointerCapture(e.pointerId);moveStick(e);tone(330,.05)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveStick(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>joy.addEventListener(ev,releaseStick));
+document.querySelector('#begin').onclick=()=>{initAudio();document.querySelector('#briefing').style.display='none';const load=document.querySelector('#loadingScreen');load.style.display='flex';const fill=load.querySelector('.loadingFill');fill.style.animation='none';void fill.offsetWidth;fill.style.animation='fillFast .55s linear forwards';tone(660,.2);setTimeout(()=>{load.style.display='none';document.querySelector('#hud').style.display='flex';running=true;last=performance.now();tone(780,.18)},600)};
+document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;tone(330,.045)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+addEventListener('keydown',e=>{let m={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=true;if(e.key===' '&&!e.repeat)jump()});addEventListener('keyup',e=>{let m={ArrowUp:'forward',w:'forward',ArrowDown:'back',s:'back',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=false});
+function jump(){if(running&&!paused&&player.position.y<.05){vy=5.2;tone(340,.13)}}document.querySelector('#jump').onclick=jump;
+document.querySelector('#pulse').onclick=()=>{if(!running||paused||pulseCooldown>0)return;pulseCooldown=2;tone(180,.3,'sawtooth');notice('PULSE WAVE!');drones.forEach(d=>{let v=d.position.clone().sub(player.position);if(v.length()<10){v.y=0;v.normalize();d.position.add(v.multiplyScalar(5))}})};
+let tprev=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-tprev)/1000,.033);tprev=now;elapsed+=dt;
+ if(running&&!paused){let dx=0,dz=0;if(keys.forward)dz-=1;if(keys.back)dz+=1;if(keys.left)dx-=1;if(keys.right)dx+=1;const moveLen=Math.hypot(dx,dz)||1;dx=dx/moveLen*7*dt;dz=dz/moveLen*7*dt;player.position.x=THREE.MathUtils.clamp(player.position.x+dx,-43,43);player.position.z=THREE.MathUtils.clamp(player.position.z+dz,-43,43);if(dx||dz)player.rotation.y=Math.atan2(dx,-dz);vy-=14*dt;player.position.y=Math.max(0,player.position.y+vy*dt);if(player.position.y===0)vy=0;
+ crystals.forEach(c=>{c.g.rotation.y+=dt*1.4;c.g.position.y=1+Math.sin(elapsed*2+c.g.position.x)*.14;if(!c.got&&player.position.distanceTo(c.g.position)<1.5){c.got=true;scene.remove(c.g);collected++;updateHud();tone(900,.22);notice('CRYSTAL RECOVERED!')}});
+ let anyNear=false;drones.forEach(d=>{let v=player.position.clone().sub(d.position);v.y=0;let dist=v.length();if(dist>1.7&&dist<28){v.normalize();d.position.add(v.multiplyScalar(dt*(dist<12?3.5:1.7)))}d.position.y=1+Math.sin(elapsed*3+d.position.x)*.2;if(dist<1.65)anyNear=true});
+ if(!anyNear)collisionReady=true;else if(collisionReady)hitDrone();
+ seconds-=dt;updateHud();if(seconds<=0&&running)showResult(false,'The countdown reached zero before you completed the extraction.');
+ if(pulseCooldown>0)pulseCooldown-=dt;
+ if(collected===5&&player.position.distanceTo(beacon.position)<2.5)showResult(true,'You recovered all five crystals and reached the extraction beacon. Explorer, the Lost Worlds await!');
+ }
+ const camTarget=new THREE.Vector3(player.position.x,player.position.y+5.5,player.position.z+9);camera.position.lerp(camTarget,1-Math.exp(-8*dt));camera.lookAt(player.position.x,player.position.y+.7,player.position.z);renderer.render(scene,camera)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});updateHud();requestAnimationFrame(animate);
+</script>
+</body></html>
